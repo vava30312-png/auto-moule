@@ -1,0 +1,73 @@
+diff -ruN a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt	2022-11-09 13:37:21
++++ b/CMakeLists.txt	2026-12-31 12:31:34
+@@ -133,8 +133,6 @@
+ 
+ if(EMSCRIPTEN)
+   message("Building for Emscripten")
+-  add_link_options(-sALLOW_MEMORY_GROWTH=1)
+-  add_link_options(-sMAXIMUM_MEMORY=4294967296)
+   if(MANIFOLD_PAR)
+     set(CMAKE_THREAD_LIBS_INIT "-pthread")
+     add_compile_options(-pthread)
+@@ -151,7 +149,6 @@
+     add_link_options(-fexceptions)
+     add_link_options(-sDISABLE_EXCEPTION_CATCHING=0)
+   endif()
+-  set(MANIFOLD_PYBIND OFF)
+   set(BUILD_SHARED_LIBS OFF)
+ endif()
+ 
+diff -ruN a/bindings/CMakeLists.txt b/bindings/CMakeLists.txt
+--- a/bindings/CMakeLists.txt	2022-11-09 13:37:21
++++ b/bindings/CMakeLists.txt	2026-12-31 12:31:34
+@@ -16,7 +16,7 @@
+   add_subdirectory(c)
+ endif()
+ 
+-if(NOT EMSCRIPTEN AND MANIFOLD_PYBIND)
++if(MANIFOLD_PYBIND)
+   add_subdirectory(python)
+ endif()
+ 
+diff -ruN a/bindings/python/CMakeLists.txt b/bindings/python/CMakeLists.txt
+--- a/bindings/python/CMakeLists.txt	2022-11-09 13:37:21
++++ b/bindings/python/CMakeLists.txt	2026-12-31 12:31:34
+@@ -42,7 +42,7 @@
+ target_link_libraries(manifold3d PRIVATE manifold)
+ target_compile_options(
+   manifold3d
+-  PRIVATE ${MANIFOLD_FLAGS} -DMODULE_NAME=manifold3d
++  PRIVATE ${MANIFOLD_FLAGS} -Wno-c++11-narrowing -DMODULE_NAME=manifold3d
+ )
+ set_target_properties(manifold3d PROPERTIES OUTPUT_NAME "manifold3d")
+ 
+diff -ruN a/cmake/manifoldDeps.cmake b/cmake/manifoldDeps.cmake
+--- a/cmake/manifoldDeps.cmake	2022-11-09 13:37:21
++++ b/cmake/manifoldDeps.cmake	2026-12-31 12:31:34
+@@ -109,7 +109,7 @@
+     find_package(Python COMPONENTS Interpreter Development.SABIModule REQUIRED)
+   endif()
+   if(Python_VERSION VERSION_GREATER_EQUAL 3.11)
+-    set(MANIFOLD_PYBIND_STUBGEN ON)
++    set(MANIFOLD_PYBIND_STUBGEN OFF)
+   else()
+     # stubgen does not support version less than 3.11
+     set(MANIFOLD_PYBIND_STUBGEN OFF)
+diff -ruN a/pyproject.toml b/pyproject.toml
+--- a/pyproject.toml	2022-11-09 13:37:21
++++ b/pyproject.toml	2026-12-31 12:31:34
+@@ -45,11 +45,11 @@
+     "oneTBB", # we may have this when we build with cibuildwheel
+ ]
+ wheel.packages = ["manifold3d"]
+-cmake.args = ["-DMANIFOLD_PYBIND=ON", "-DMANIFOLD_CBIND=OFF", "-DMANIFOLD_PAR=ON", "-DMANIFOLD_TEST=OFF", "-DBUILD_SHARED_LIBS=OFF"]
++cmake.args = ["-DMANIFOLD_PYBIND=ON", "-DMANIFOLD_CBIND=OFF", "-DMANIFOLD_PAR=OFF", "-DMANIFOLD_JSBIND=OFF", "-DMANIFOLD_TEST=OFF", "-DBUILD_SHARED_LIBS=OFF"]
+ # Fetch and statically link TBB, so building from the sdist doesn't need it
+ # installed. Pass -Ccmake.define.MANIFOLD_USE_BUILTIN_TBB=OFF to use a system
+ # TBB instead.
+-cmake.define.MANIFOLD_USE_BUILTIN_TBB = "ON"
++cmake.define.MANIFOLD_USE_BUILTIN_TBB = "OFF"
+ install.components = ["bindings"]
+ 
+ [tool.cibuildwheel]

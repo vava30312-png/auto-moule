@@ -1,0 +1,7 @@
+# Tests et audit visuel
+-r requirements.txt
+pytest==8.4.2
+matplotlib==3.9.4
+pymupdf==1.26.5
+playwright==1.60.0
+embreex==4.4.0.post1

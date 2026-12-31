@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<meta name="description" content="$description">
+<meta property="og:type" content="website">
+<meta property="og:title" content="$title">
+<meta property="og:description" content="$description">
+<meta name="theme-color" content="#10232f">
+<link rel="icon" href="~/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="~/style.css">
+<!-- head -->
+</head>
+<body data-state="empty">
+<header class="bar">
+  <a class="brand" data-home href="#">Auto-Moule</a>
+  <p class="piece-line" id="piece-line"></p>
+  <label class="unit"><span data-t="ui.unit">File unit</span><select aria-label="File unit" data-t-label="ui.unit" data-unit><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option><option value="inch" data-t="ui.inch">inches</option></select></label>
+  <select class="language" id="language" aria-label="Language" data-t-label="ui.language"><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="pt">Português</option><option value="nl">Nederlands</option><option value="pl">Polski</option><option value="ru">Русский</option><option value="zh">简体中文</option><option value="ja">日本語</option><option value="ko">한국어</option></select>
+  <button class="button quiet" id="support-open" type="button" data-t="ui.support"></button>
+  <button class="button quiet" id="new-file" type="button" data-t="ui.new">Change part</button>
+</header>
+
+<main>
+  <section class="stage" id="stage" aria-label="3D preview" data-t-label="ui.stage">
+    <canvas id="view" tabindex="0" aria-label="3D preview of the mold. Drag to rotate, pinch or scroll to zoom." data-t-label="ui.canvas"></canvas>
+
+    <div class="welcome" id="welcome">
+      <h1 data-t="ui.h1">Drop your part,
+leave with its mold.</h1>
+      <p class="lead" data-t="ui.lead">Auto-Moule draws a mold box that hugs your part: far less silicone than a plain box as soon as the shape isn't a block. Print-ready files and mixing weights included.</p>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".stl,.obj,.3mf">
+        <span class="drop-main" data-t="ui.choose">Choose a 3D file</span>
+        <span class="drop-sub" data-t="ui.choose_sub">or drag it here. STL, OBJ or 3MF, 25 MB maximum.</span>
+      </label>
+      <p class="offer-line" data-t="ui.free"></p>
+      <p class="error" id="upload-error" role="alert"></p>
+      <label class="unit"><span data-t="ui.unit">File unit</span><select data-unit><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option><option value="inch" data-t="ui.inch">inches</option></select></label>
+      <h2 data-t="ui.try">Try a sample part</h2>
+      <div class="samples" id="samples"></div>
+
+      <section aria-labelledby="how-title">
+        <h2 id="how-title" data-t="how.title"></h2>
+        <ol class="steps">
+          <li><h3 data-t="how.drop"></h3><p data-t="how.drop_text"></p></li>
+          <li><h3 data-t="how.check"></h3><p data-t="how.check_text"></p></li>
+          <li><h3 data-t="how.print"></h3><p data-t="how.print_text"></p></li>
+        </ol>
+      </section>
+      <section aria-labelledby="trust-title">
+        <h2 id="trust-title" data-t="trust.title"></h2>
+        <dl class="trust">
+          <div><dt data-t="trust.free"></dt><dd data-t="trust.free_text"></dd></div>
+          <div><dt data-t="trust.files"></dt><dd data-t="trust.files_text"></dd></div>
+          <div><dt data-t="trust.open"></dt><dd data-t="trust.open_text"></dd></div>
+          <div><dt data-t="trust.honest"></dt><dd data-t="trust.honest_text"></dd></div>
+        </dl>
+      </section>
+      <section class="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title" data-t="faq.title"></h2>
+        <details><summary data-t="faq.silicone"></summary><p data-t="faq.silicone_text"></p></details>
+        <details><summary data-t="faq.slow"></summary><p data-t="faq.slow_text" data-n="$engine_mb"></p></details>
+        <details><summary data-t="faq.printer"></summary><p data-t="faq.printer_text"></p></details>
+        <details><summary data-t="faq.phone"></summary><p data-t="faq.phone_text"></p></details>
+        <details><summary data-t="faq.sell"></summary><p data-t="faq.sell_text"></p></details>
+        <!-- repository -->
+        <details><summary data-t="faq.faulty"></summary><p data-t="faq.faulty_text"></p><p><a href="$repository/issues" target="_blank" rel="noopener">$repository/issues</a></p></details>
+        <!-- /repository -->
+      </section>
+      <section class="support" id="support" aria-labelledby="support-title">
+        <h2 id="support-title" data-t="support.title"></h2>
+        <div class="ways">
+          <!-- donate -->
+          <p data-t="support.donate"></p>
+          <div class="links"><!-- donate links --></div>
+          <!-- /donate -->
+          <p data-t="support.share"></p>
+          <div class="links" data-share></div>
+        </div>
+      </section>
+      <footer class="foot">
+        <a data-page="guide_stl" href="#" data-t="foot.guides"></a>
+        <a data-page="terms" href="#" data-t="foot.terms"></a>
+        <a data-page="privacy" href="#" data-t="foot.privacy"></a>
+        <a data-page="legal" href="#" data-t="foot.legal"></a>
+        <!-- repository -->
+        <a href="$repository" target="_blank" rel="noopener" data-t="foot.code"></a>
+        <!-- /repository -->
+      </footer>
+    </div>
+
+    <div class="busy" id="busy" role="status" hidden><span class="spinner" aria-hidden="true"></span><span id="busy-text"></span></div>
+
+    <div class="saving" id="saving" hidden>
+      <strong id="saving-pct"></strong>
+      <span id="saving-text"></span>
+      <div class="bars">
+        <span data-t="ui.bar_box">Box</span><i class="track"><b id="bar-box"></b></i><span id="bar-box-text"></span>
+        <span>Auto-Moule</span><i class="track"><b id="bar-kit"></b></i><span id="bar-kit-text"></span>
+      </div>
+    </div>
+
+    <div class="viewbar" id="viewbar" hidden>
+      <label class="explode"><span data-t="ui.explode">Exploded view</span> <input type="range" id="explode" min="0" max="100" value="55"></label>
+      <div class="chips">
+        <button type="button" class="chip" id="toggle-alone" aria-pressed="false" data-t="ui.alone">Part only</button>
+        <button type="button" class="chip" id="toggle-undercut" aria-pressed="true" data-t="ui.undercuts">Undercuts</button>
+        <button type="button" class="chip" id="toggle-silicone" aria-pressed="false" data-t="ui.silicone">Silicone</button>
+        <button type="button" class="chip" id="toggle-box" aria-pressed="false" data-t="ui.box">Plain box</button>
+        <button type="button" class="chip" id="reset-view" data-t="ui.recenter">Recenter</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Mold settings" data-t-label="ui.panel">
+    <section class="verdict">
+      <div class="score"><strong id="score"></strong><span>/100</span><small data-t="ui.score">moldability</small></div>
+      <div>
+        <h2 id="verdict"></h2>
+        <p id="verdict-why"></p>
+      </div>
+    </section>
+
+    <details class="notes" id="notes" open hidden><summary></summary><ul></ul></details>
+
+    <fieldset class="modes">
+      <legend data-t="ui.mode">Mold type</legend>
+      <label><input type="radio" name="mode" value="silicone"><span><b data-t="ui.mode_silicone">Silicone-saving mold box</b><small data-t="ui.mode_silicone_sub">Flexible mold, handles undercuts</small></span></label>
+      <label><input type="radio" name="mode" value="duo"><span><b data-t="ui.mode_duo">2-part silicone mold</b><small data-t="ui.mode_duo_sub">No cutting, sharp parting line, reusable for longer</small></span></label>
+      <label><input type="radio" name="mode" value="tray"><span><b data-t="ui.mode_tray">Open mold, several cavities</b><small data-t="ui.mode_tray_sub">Soaps, candles, medallions: parts with a flat back</small></span></label>
+      <label><input type="radio" name="mode" value="rigid"><span><b data-t="ui.mode_rigid">Rigid 2-part mold</b><small data-t="ui.mode_rigid_sub">Cast directly in the print</small></span></label>
+    </fieldset>
+
+    <form class="sliders" id="sliders" autocomplete="off"></form>
+
+    <section class="results" id="results" aria-live="polite"></section>
+
+    <p class="error" id="kit-error" role="alert"></p>
+
+    <ul class="contents" id="contents"></ul>
+
+    <section class="get">
+      <button class="button primary" id="download" type="button" data-t="ui.download" disabled></button>
+      <p data-t="ui.note"></p>
+    </section>
+  </aside>
+</main>
+
+<dialog id="thanks" aria-labelledby="thanks-title">
+  <h2 id="thanks-title"></h2>
+  <p id="thanks-text"></p>
+  <div id="thanks-ways"></div>
+  <div class="actions"><button class="button quiet" id="thanks-close" type="button" data-t="ui.close"></button></div>
+</dialog>
+<div class="dropveil" id="dropveil" hidden data-t="ui.release">Release to analyze the part</div>
+<noscript><p class="noscript" data-t="ui.noscript">Auto-Moule needs JavaScript to show the part in 3D.</p></noscript>
+<script type="module" src="~/app.js"></script>
+</body>
+</html>

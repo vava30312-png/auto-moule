@@ -1,0 +1,22 @@
+{
+  "runtime": {
+    "from": "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/",
+    "files": {
+      "pyodide.mjs": "510ca14305230018f50c40fb81be673afd68080e70ce7733fcce6600dd6a1714",
+      "pyodide.asm.js": "356c42f69e1695397e9d8670bd3c2e678248cde76e18bdae1731e848537b47d7",
+      "pyodide.asm.wasm": "54309a5a2cfd757b1f0fdbc9093c92503f7b341500110329d932487183912718",
+      "python_stdlib.zip": "831fd1e535084b972f87c6a35275de3d236efd5166f5e77ce89497710635e73c",
+      "pyodide-lock.json": "14d2c2dba101277999e17135e653d8f15389ad1437f53eae213bf0c3cdff723d"
+    }
+  },
+  "packages": ["numpy", "scipy", "shapely", "scikit-image", "networkx", "lxml", "pillow", "lazy-loader", "packaging", "decorator"],
+  "wheels": {
+    "trimesh": ["https://files.pythonhosted.org/packages/05/98/716a473cfb24750858ddd5d14e6527539dd206583a46408d08eeb2844a75/trimesh-4.12.2-py3-none-any.whl", "b5b5afa63c5272345f2858f7676bc8c217dc8a89f4fadf6193fe10a81b5ff2aa"],
+    "reportlab": ["https://files.pythonhosted.org/packages/a7/45/ea7fad10122440de6e845568d106bffdc456ca0e8a1d8ae10b46016087e4/reportlab-4.5.1-py3-none-any.whl", "06fce8cb56c83307cfa4909cdf4e6a2ddbb44e5d6ef4d2edca896d7e9769f091"],
+    "manifold3d": ["vendor/manifold3d/manifold3d-4.0.0-cp313-cp313-pyemscripten_2025_0_wasm32.whl", "842004ec7065519dd26741720787953656c278b5ce85325ff6d8e2314a2af262"]
+  },
+  "unused": [
+    "skimage/data/", "skimage/feature/", "skimage/future/", "skimage/graph/", "skimage/io/", "skimage/metrics/", "skimage/registration/", "skimage/restoration/", "skimage/segmentation/", "skimage/transform/",
+    "scipy/cluster/", "scipy/datasets/", "scipy/integrate/", "scipy/interpolate/", "scipy/io/", "scipy/misc/", "scipy/signal/", "scipy/stats/"
+  ]
+}

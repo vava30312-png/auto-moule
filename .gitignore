@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.claude/
+.jobs
+/.data/
+.env
+
+# Site construit et moteur téléchargé par scripts/build.py ; copie publique faite par scripts/publish_copy.py
+/site/
+/.cache/
+/publication/
+
+# Régénérés par scripts/render_audit.py et scripts/playtest_ui.py
+audit/
