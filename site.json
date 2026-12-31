@@ -1,6 +1,10 @@
 {
   "url": "",
   "repository": "",
+  "verify": {
+    "google": "",
+    "bing": ""
+  },
   "donate": {
     "Ko-fi": "",
     "GitHub Sponsors": "",

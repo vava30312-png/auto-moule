@@ -48,8 +48,12 @@ CSP = ("default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 's
        "img-src 'self' data: blob:; font-src 'self'; form-action 'none'; base-uri 'none'")
 
 
+# Preuve de propriété demandée par les moteurs de recherche, sur la page d'accueil.
+VERIFY = {"google": "google-site-verification", "bing": "msvalidate.01"}
+
+
 class Site:
-    def __init__(self, url: str, repository: str = "", donate: dict | None = None, engine_mb: int = 0):
+    def __init__(self, url: str, repository: str = "", donate: dict | None = None, engine_mb: int = 0, verify: dict | None = None):
         for link in (url, repository, *(donate or {}).values()):
             if link and not re.fullmatch(r"https?://[^\s\"'<>]+", link):
                 raise SystemExit(f"Adresse invalide dans site.json : {link}")
@@ -58,6 +62,7 @@ class Site:
         self.repository = repository.rstrip("/")
         self.donate = [{"name": name, "url": link} for name, link in (donate or {}).items() if link]
         self.engine_mb = engine_mb
+        self.verify = {VERIFY[name]: _token(value) for name, value in (verify or {}).items() if value}
 
     # --- Adresses -------------------------------------------------------------------------
     def path(self, key: str, lang: str) -> str:
@@ -75,6 +80,8 @@ class Site:
         links += [f'<link rel="alternate" hreflang="x-default" href="{escape(self.address(key, "en"))}">',
                   f'<meta property="og:url" content="{escape(self.address(key, lang))}">', f'<meta property="og:image" content="{escape(self.url)}og.png">',
                   '<meta name="twitter:card" content="summary_large_image">']
+        if key == "home":
+            links += [f'<meta name="{name}" content="{token}">' for name, token in self.verify.items()]
         if data:  # `<` neutralisé pour ne jamais pouvoir fermer la balise
             links.append('<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>")
         return "\n".join(links)
@@ -173,6 +180,15 @@ class Site:
         save(".nojekyll", "")
 
 
+def _token(value: str) -> str:
+    """Le code seul, ou la balise entière collée telle quelle."""
+    found = re.search(r"""content=["']([^"']*)""", value)
+    token = (found[1] if found else value).strip()
+    if not re.fullmatch(r"[\w=+/.-]+", token):
+        raise SystemExit(f"Code de vérification invalide dans site.json : {value}")
+    return token
+
+
 def _code(lang: str) -> str:
     return "zh-Hans" if lang == "zh" else lang
 
@@ -246,14 +262,14 @@ def build_engine(out: Path) -> dict:
     return {"folder": f"engine/{folder.name}/", "app": f"engine/{app.name}", "packages": list(packages), "bytes": size}
 
 
-def build(out: Path, url: str, repository: str = "", donate: dict | None = None, engine: bool = True) -> Site:
+def build(out: Path, url: str, repository: str = "", donate: dict | None = None, engine: bool = True, verify: dict | None = None) -> Site:
     if out.exists():
         if not (out / "config.json").is_file() and any(out.iterdir()):
             raise SystemExit(f"{out} n'est pas un site construit ici : rien n'est effacé.")
         shutil.rmtree(out)
     out.mkdir(parents=True)
     described = build_engine(out) if engine else {"bytes": 0}
-    site = Site(url, repository, donate, round(described["bytes"] / 1e6))
+    site = Site(url, repository, donate, round(described["bytes"] / 1e6), verify)
     site.write(out, described)
     return site
 
@@ -265,6 +281,6 @@ if __name__ == "__main__":
     parser.add_argument("--repository", default=settings["repository"] or os.environ.get("SITE_REPOSITORY", ""))
     parser.add_argument("--out", type=Path, default=ROOT / "site")
     args = parser.parse_args()
-    built = build(args.out, args.url, args.repository, settings["donate"])
+    built = build(args.out, args.url, args.repository, settings["donate"], verify=settings["verify"])
     total = sum(p.stat().st_size for p in args.out.rglob("*") if p.is_file())
     print(f"Site prêt dans {args.out} pour {built.url} : {total / 1e6:.0f} Mo, dont moteur {built.engine_mb} Mo")

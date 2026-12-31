@@ -50,6 +50,15 @@ def test_donations_are_optional(site, tmp_path):
         build(tmp_path / "faux", URL, donate={"Ko-fi": "javascript:alert(1)"}, engine=False)
 
 
+def test_search_engine_codes(site, tmp_path):
+    assert "site-verification" not in (site / "index.html").read_text(encoding="utf-8")
+    build(tmp_path / "a", URL, engine=False, verify={"google": '<meta name="google-site-verification" content="aB-c_9=" />', "bing": "0F1E"})
+    home = (tmp_path / "a" / "index.html").read_text(encoding="utf-8")
+    assert '<meta name="google-site-verification" content="aB-c_9=">' in home and '<meta name="msvalidate.01" content="0F1E">' in home
+    with pytest.raises(SystemExit):
+        build(tmp_path / "b", URL, engine=False, verify={"google": '"><script>'})
+
+
 def test_never_erases_another_folder(tmp_path):
     (tmp_path / "photo.txt").write_text("à garder")
     with pytest.raises(SystemExit):
