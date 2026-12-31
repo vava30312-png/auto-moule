@@ -52,10 +52,10 @@ class Tour:
         await self.page.screenshot(path=str(OUT / f"{self.name}_{label}.png"), full_page=full)
 
     async def until(self, expression, timeout=90.0):
-        """Équivalent de wait_for_function, qui exigerait `unsafe-eval` : la CSP du site reste active."""
-        end = time.time() + timeout
+        """Équivalent de wait_for_function, qui exigerait `unsafe-eval` : la CSP du site reste active. Horloge arrêtée pendant la veille."""
+        end = time.monotonic() + timeout
         while not await self.page.evaluate(expression):
-            if time.time() > end:
+            if time.monotonic() > end:
                 await self.shot("99_blocage")
                 raise TimeoutError(f"[{self.name}] attente dépassée : {expression}")
             await self.page.wait_for_timeout(60)
@@ -89,10 +89,10 @@ async def tour(browser, url, name, viewport):
     await t.shot("02_erreur")
 
     # Exemple au clic.
-    started = time.time()
+    started = time.monotonic()
     await page.click(".sample:has-text('Figurine')")
     await t.ready()
-    t.check("exemple prêt", True, f"{time.time() - started:.1f} s")
+    t.check("exemple prêt", True, f"{time.monotonic() - started:.1f} s")
     await t.shot("03_silicone")
     t.check("accueil effacé", not await page.locator("#welcome").is_visible())
     t.check("badge d'économie", "%" in await page.inner_text("#saving-pct"), await page.inner_text("#saving-pct"))
@@ -170,6 +170,8 @@ async def tour(browser, url, name, viewport):
     t.check("silicone choisi", await page.locator("[name=ratio]:checked").get_attribute("value") == "100:96")
     await page.uncheck("#candle")
     await t.ready()
+    if name == "desktop":
+        t.check("en-tête fixe, seule la colonne défile", await page.evaluate("document.scrollingElement.scrollHeight <= innerHeight && scrollY === 0"))
 
     # Bascule rigide.
     await page.click(".modes label:has-text('Rigid')")
